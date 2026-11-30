@@ -191,6 +191,11 @@ exclude:
   - package.json
   - package-lock.json
   - _pages/about_einstein.md
+  - _pages/books.md
+  - _pages/dropdown.md
+  - _pages/news.md
+  - _pages/profiles.md
+  - _pages/repositories.md
   - purgecss.config.js
   - README.md
   - readme_preview/
@@ -260,8 +265,8 @@ jekyll-archives:
       year: "/blog/:year/"
       tags: "/blog/:type/:name/"
       categories: "/blog/:type/:name/"
-  books:
-    enabled: [year, categories] # enables year and category archives.
+  # books:
+  #   enabled: [year, categories] # enables year and category archives.
 
 display_tags: ["c-programming", "microcontrollers", "mechatronics", "robotics", "mechanics", "math-history"] # these tags will be displayed on the front page of your blog
 display_categories: ["Programming", "Embedded Systems", "Mechatronics", "Mathematics", "Engineering", "Physics"] # these categories will be displayed on the front page of your blog
