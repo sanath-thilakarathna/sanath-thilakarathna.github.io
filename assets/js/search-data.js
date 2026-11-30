@@ -669,13 +669,6 @@ ninja.data = [{
           window.open("mailto:%64%6D%73%6B%73%61%6E%61%74%68@%67%6D%61%69%6C.%63%6F%6D", "_blank");
         },
       },{
-        id: 'social-facebook',
-        title: 'Facebook',
-        section: 'Socials',
-        handler: () => {
-          window.open("https://facebook.com/profile.php?id=61574984081359", "_blank");
-        },
-      },{
         id: 'social-github',
         title: 'GitHub',
         section: 'Socials',
@@ -695,6 +688,13 @@ ninja.data = [{
         section: 'Socials',
         handler: () => {
           window.open("https://medium.com/@sanathkt", "_blank");
+        },
+      },{
+        id: 'social-orcid',
+        title: 'ORCID',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://orcid.org/0009-0002-1137-2670", "_blank");
         },
       },{
         id: 'social-whatsapp',
