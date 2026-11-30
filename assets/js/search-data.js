@@ -623,17 +623,17 @@ ninja.data = [{
           description: "",
           section: "News",},{id: "projects-ieee-robotics-competition",
           title: 'IEEE Robotics Competition',
-          description: "an other project with a background image and giscus comments",
+          description: "Finalist entry at the IEEE Region 10 (R10) Robotics Competition 2022 in Bangkok, Thailand.",
           section: "Projects",handler: () => {
               window.location.href = "/projects/8_project/";
             },},{id: "projects-mag-lev-system",
           title: 'Mag Lev System',
-          description: "Steel ball levitation using a hybrid electro magnet at zero power condition.",
+          description: "Steel ball levitation using a hybrid electromagnet under zero-power equilibrium.",
           section: "Projects",handler: () => {
               window.location.href = "/projects/9_project/";
             },},{id: "projects-autonomous-delivery-robot",
           title: 'Autonomous Delivery Robot',
-          description: "A mechanism for lifting cartons",
+          description: "An autonomous indoor delivery robot designed for transporting goods inside buildings.",
           section: "Projects",handler: () => {
               window.location.href = "/projects/autonomousdeliveryrobot/";
             },},{id: "projects-carton-lifting-mechanism",
@@ -648,7 +648,7 @@ ninja.data = [{
               window.location.href = "/projects/micromouserobot/";
             },},{id: "teaching-latex-guide-basics",
           title: 'LaTeX Guide - Basics',
-          description: "Teaching LaTex for Engineering and Scientific Documantation",
+          description: "Teaching LaTeX for Engineering and Scientific Documentation",
           section: "Teaching",handler: () => {
               window.location.href = "/teaching/1_latex_guide_basics/";
             },},{id: "teaching-computer-vision-and-image-processing",
@@ -656,11 +656,6 @@ ninja.data = [{
           description: "Teaching Image Processing and Computer Vision for engineering students",
           section: "Teaching",handler: () => {
               window.location.href = "/teaching/2_image_processing_and_computer_vision/";
-            },},{id: "teaching-latex-guide",
-          title: 'LaTeX Guide',
-          description: "Teaching LaTex for Engineering and Scientific Documantation",
-          section: "Teaching",handler: () => {
-              window.location.href = "/teaching/4_project%20copy/";
             },},{
         id: 'social-email',
         title: 'email',
