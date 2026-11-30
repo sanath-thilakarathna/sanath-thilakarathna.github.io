@@ -1,7 +1,7 @@
 ---
 layout: page
 title: LaTeX Guide - Basics
-description: Teaching LaTex for Engineering and Scientific Documantation
+description: Teaching LaTeX for Engineering and Scientific Documentation
 img:
 importance: 3
 category: lec

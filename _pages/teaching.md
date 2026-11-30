@@ -9,7 +9,7 @@ nav_order: 5
 
 <!-- pages/teaching.md -->
   <p>
-  Here I have includes few subjects I teach and their lecture materials I use, feel fee to explore.
+  Here I have included a few subjects I teach along with the lecture materials I use. Feel free to explore.
 </p>
 
 <div class="teaching">

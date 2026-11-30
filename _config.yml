@@ -255,7 +255,7 @@ terser:
 
 jekyll-archives:
   posts:
-    enabled: [year, categories] # enables year and category archives. can enable tags too
+    enabled: [year, categories, tags] # enables year, category, and tag archives
     permalinks:
       year: "/blog/:year/"
       tags: "/blog/:type/:name/"
