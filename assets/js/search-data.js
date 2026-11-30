@@ -605,23 +605,7 @@ ninja.data = [{
             window.location.href = "/blog/2024/difference-between-microprocessors-and-microcontrollers/";
           
         },
-      },{id: "books-the-godfather",
-          title: 'The Godfather',
-          description: "",
-          section: "Books",handler: () => {
-              window.location.href = "/books/the_godfather/";
-            },},{id: "news-a-simple-inline-announcement",
-          title: 'A simple inline announcement.',
-          description: "",
-          section: "News",},{id: "news-a-long-announcement-with-details",
-          title: 'A long announcement with details',
-          description: "",
-          section: "News",handler: () => {
-              window.location.href = "/news/announcement_2/";
-            },},{id: "news-a-simple-inline-announcement-with-markdown-emoji-sparkles-smile",
-          title: 'A simple inline announcement with Markdown emoji! :sparkles: :smile:',
-          description: "",
-          section: "News",},{id: "projects-ieee-robotics-competition",
+      },{id: "projects-ieee-robotics-competition",
           title: 'IEEE Robotics Competition',
           description: "Finalist entry at the IEEE Region 10 (R10) Robotics Competition 2022 in Bangkok, Thailand.",
           section: "Projects",handler: () => {
