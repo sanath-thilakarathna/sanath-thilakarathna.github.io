@@ -1223,6 +1223,20 @@ nav[data-toggle="toc"] {
   }
 }
 
+.latest-posts {
+  a {
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: none;
+
+      .card-title {
+        color: var(--global-theme-color);
+      }
+    }
+  }
+}
+
 .unloaded {
   display: none !important;
 }

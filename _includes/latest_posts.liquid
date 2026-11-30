@@ -1,4 +1,4 @@
-<div class="news">
+<div class="news latest-posts">
   {% if page.latest_posts != blank %}
     {% assign latest_posts_size = site.posts | size %}
     {% assign latest_posts = site.posts %}
@@ -26,6 +26,7 @@
 
         <div class="col mb-3">
           <a
+            class="text-decoration-none"
             href="{{ post_url }}"
             {% if is_external %}
               target="_blank" rel="noopener noreferrer"
