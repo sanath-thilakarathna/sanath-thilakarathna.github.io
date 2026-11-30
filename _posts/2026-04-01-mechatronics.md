@@ -3,8 +3,8 @@ layout: post
 title: What is Mechatronics Engineering? A Complete Beginner-Friendly Guide
 date: 2026-04-01 15:33:00 +0530
 description: A clear and practical introduction to mechatronics engineering, covering its core components, real-world applications, and career pathways.
-tags: [mechatronics, robotics, embedded systems, control systems, engineering]
-categories: Programming
+tags: [mechatronics, robotics, control-systems]
+categories: [Mechatronics]
 featured: false
 pretty_table: true
 ---

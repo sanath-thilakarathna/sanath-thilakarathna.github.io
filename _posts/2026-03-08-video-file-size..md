@@ -3,8 +3,8 @@ layout: post
 title: Why Video Editing Takes a Long Time Even When You Change Only a Few Frames
 date: 2026-03-07 16:40:16
 description: If you have ever edited a video and wondered why exporting takes so long even after changing only a few frames, the answer lies in how modern video compression works. This article explains in simple terms how frames, compression, and bitrate affect video editing and why small edits can require processing thousands of frames.
-tags:
-categories: Computer Science
+tags: [software]
+categories: [Programming]
 featured: false
 giscus_comments: true
 ---

@@ -3,8 +3,8 @@ layout: post
 title: "Mathematics in Ancient Greece #4"
 date: 2025-03-16 02:00:00
 description: "Exploring the mathematical advancements in Ancient Greece, including the development of formal proofs, geometry, and the contributions of great mathematicians like Pythagoras, Euclid, and Archimedes."
-tags: [Mathematics, History, Greece]
-categories: Mathematics
+tags: [math-history]
+categories: [Mathematics]
 featured: false
 pretty_table: true
 giscus_comments: true

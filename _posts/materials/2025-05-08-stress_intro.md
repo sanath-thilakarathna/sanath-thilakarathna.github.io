@@ -3,8 +3,8 @@ layout: post
 title: "What is Stress? – The Foundation of Material Mechanics"
 date: 2025-05-08 08:00:00 +0530
 description: Learn the basic concept of stress in material mechanics—what it is, how it's calculated, and why it's essential in engineering design.
-tags: Material Mechanics, Engineering Design, Stress Analysis
-categories: Engineering
+tags: [mechanics, design]
+categories: [Engineering]
 featured: false
 pretty_table: true
 giscus_comments: true

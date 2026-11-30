@@ -3,8 +3,8 @@ layout: post
 title: Syncing Zotero Across My PC and iPad Without Paying for More Storage
 date: 2026-08-25 09:00:00 +0530
 description: A simple, low-cost way to sync Zotero PDFs across devices using a local WebDAV server in Docker, with a hostname to avoid IP changes on the network.
-tags: [Zotero, WebDAV, Docker, self-hosting, iPad, Windows, productivity]
-categories: Programming
+tags: [software]
+categories: [Programming]
 featured: false
 pretty_table: true
 ---

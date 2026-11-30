@@ -3,8 +3,8 @@ layout: post
 title: Fourier Transforms - Seeing Sounds
 date: 2025-03-31 20:00:00
 description: Discover how Fourier Transforms turn sound waves into visual patterns, enabling everything from music analysis to image compression.
-tags: [Mathematics, Signal Processing, Fourier Transform, Sound, STEM]
-categories: Programming
+tags: [signal-processing]
+categories: [Mathematics]
 featured: false
 pretty_table: true
 related_posts: false

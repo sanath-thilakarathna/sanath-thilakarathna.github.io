@@ -3,8 +3,8 @@ layout: post
 title: Understanding Microcontroller Memory Systems
 date: 2025-02-16 08:40:16
 description: A detailed exploration of microcontroller memory systems, including RAM, ROM, EEPROM, stack, heap, and memory addressing techniques.
-tags:
-categories: Programming
+tags: [microcontrollers]
+categories: [Embedded Systems]
 featured: false
 pretty_table: true
 ---

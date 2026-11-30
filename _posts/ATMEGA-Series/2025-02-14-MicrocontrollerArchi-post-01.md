@@ -3,8 +3,8 @@ layout: post
 title: A deep dive into microcontroller architectures
 date: 2025-02-14 14:40:16
 description: A detailed introduction to microcontroller architectures, including their role, types, and key differences between Von Neumann and Harvard architectures and many more including fetch, decode, execute cycle.
-tags:
-categories: Programming
+tags: [microcontrollers]
+categories: [Embedded Systems]
 featured: false
 pretty_table: true
 related_publications: false

@@ -3,8 +3,8 @@ layout: post
 title: Understanding Interrupts and Real-Time Execution in Microcontrollers
 date: 2025-02-17 08:40:16
 description: A highly detailed guide to microcontroller interrupts and real-time execution, covering interrupt types, handling mechanisms, nesting, priority management, real-time system design, RTOS integration, and advanced performance techniques.
-tags:
-categories: Programming
+tags: [microcontrollers]
+categories: [Embedded Systems]
 featured: false
 pretty_table: true
 ---

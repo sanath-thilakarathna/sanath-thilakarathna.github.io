@@ -3,8 +3,8 @@ layout: post
 title: "Mathematics in Ancient Mesopotamia #2"
 date: 2025-03-15 12:00:00
 description: "Exploring the mathematical advancements in Ancient Mesopotamia, including their numeral system, algebraic methods, and applications in astronomy and trade."
-tags: [Mathematics, History, Mesopotamia]
-categories: Mathematics
+tags: [math-history]
+categories: [Mathematics]
 featured: false
 pretty_table: true
 giscus_comments: true

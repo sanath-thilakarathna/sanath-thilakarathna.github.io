@@ -3,8 +3,8 @@ layout: post
 title: Understanding Instruction Set Architecture in Microcontrollers
 date: 2025-02-17 08:40:16
 description: An in-depth exploration of microcontroller instruction set architecture (ISA), covering RISC vs. CISC, instruction types, execution techniques, memory addressing modes, and advanced optimization methods.
-tags:
-categories: Programming
+tags: [microcontrollers]
+categories: [Embedded Systems]
 featured: false
 pretty_table: true
 ---

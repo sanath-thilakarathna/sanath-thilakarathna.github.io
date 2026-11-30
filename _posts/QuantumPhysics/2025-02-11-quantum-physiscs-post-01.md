@@ -3,8 +3,8 @@ layout: post
 title: "The Age of Classical Physics: A World of Certainty"
 date: 2025-02-11 22:40:16
 description: "An in-depth exploration of classical physics before the quantum revolution, covering Newtonian mechanics, Maxwell's electromagnetism, thermodynamics, and the early signs of cracks in the classical framework."
-tags:
-categories: Physics, Quantum Mechanics
+tags: [quantum-physics]
+categories: [Physics]
 featured: false
 pretty_table: true
 giscus_comments: true

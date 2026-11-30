@@ -3,8 +3,8 @@ layout: post
 title: "Mathematics in Prehistoric Times #1"
 date: 2025-03-14 12:00:00
 description: "Exploring the origins of mathematics in prehistoric times, from early counting methods to the use of geometry in survival and construction."
-tags: [Mathematics, History, Prehistoric]
-categories: Mathematics
+tags: [math-history]
+categories: [Mathematics]
 featured: false
 pretty_table: true
 giscus_comments: true

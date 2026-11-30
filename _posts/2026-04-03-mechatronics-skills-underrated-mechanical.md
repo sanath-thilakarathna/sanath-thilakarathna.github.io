@@ -3,8 +3,8 @@ layout: post
 title: The Most Underrated Skill in Mechatronics
 date: 2026-04-04
 description: Why mechanical engineering is the most overlooked yet fundamental part of mechatronics, and how ignoring it leads to failed systems.
-tags: [mechatronics, mechanical engineering, robotics, design, engineering]
-categories: Programming
+tags: [mechatronics, mechanics, design]
+categories: [Mechatronics]
 featured: false
 pretty_table: true
 ---

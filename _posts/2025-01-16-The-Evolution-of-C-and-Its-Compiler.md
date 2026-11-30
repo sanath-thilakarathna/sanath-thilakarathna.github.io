@@ -3,8 +3,8 @@ layout: post
 title: The Evolution of C and Its Compiler - From the First Version to Modern Day - C Post 03
 date: 2025-01-16 16:40:16
 description: The journey of C and its compiler from their inception to modern times is a story of continuous innovation and adaptation, shaping modern programming.
-tags:
-categories: Programming
+tags: [c-programming]
+categories: [Programming]
 featured: false
 giscus_comments: true
 ---

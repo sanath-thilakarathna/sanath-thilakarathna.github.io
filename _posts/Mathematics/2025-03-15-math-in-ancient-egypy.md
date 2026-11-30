@@ -3,8 +3,8 @@ layout: post
 title: "Mathematics in Ancient Egypt #3"
 date: 2025-03-16 01:00:00
 description: "Exploring the mathematical advancements in Ancient Egypt, including their numeral system, geometry, and applications in engineering and administration."
-tags: [Mathematics, History, Egypt]
-categories: Mathematics
+tags: [math-history]
+categories: [Mathematics]
 featured: false
 pretty_table: true
 giscus_comments: true

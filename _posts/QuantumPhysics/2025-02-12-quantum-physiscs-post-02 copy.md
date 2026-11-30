@@ -3,8 +3,8 @@ layout: post
 title: "The Crisis of Blackbody Radiation: A Problem for Classical Physics"
 date: 2025-02-12 22:40:16
 description: "A comprehensive exploration of the ultraviolet catastrophe and how Max Planck's revolutionary idea of quantized energy set the foundation for quantum mechanics."
-tags:
-categories: Physics, Quantum Mechanics
+tags: [quantum-physics]
+categories: [Physics]
 featured: false
 pretty\_table: true
 giscus_comments: true

@@ -3,8 +3,8 @@ layout: post
 title: The Machine That Taught Me More Than Any Textbook
 date: 2026-04-04
 description: A real-world observation of two tea bag production machines that reveals a deeper truth about mechatronics and the role of mechanical engineering.
-tags: [mechatronics, mechanical engineering, automation, reliability, engineering]
-categories: Programming
+tags: [mechatronics, mechanics, automation]
+categories: [Mechatronics]
 featured: false
 pretty_table: true
 ---

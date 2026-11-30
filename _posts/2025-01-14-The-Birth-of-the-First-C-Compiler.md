@@ -3,8 +3,8 @@ layout: post
 title: The Birth of the First C Compiler - C Post 02
 date: 2025-01-14 16:40:16
 description: The first C compiler was a groundbreaking development that transformed the C programming language into a practical tool for software development. This post explores how it was created, its challenges, and its impact.
-tags:
-categories: Programming
+tags: [c-programming]
+categories: [Programming]
 featured: false
 giscus_comments: true
 ---

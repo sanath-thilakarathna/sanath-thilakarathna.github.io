@@ -3,8 +3,8 @@ layout: post
 title: History of the C Programming Language - C Post 01
 date: 2025-01-12 16:40:16
 description: The C programming language has shaped modern computing. In this post, we explore its origins, the languages that preceded it, and its impact on software development.
-tags: Programming
-categories: Programming
+tags: [c-programming]
+categories: [Programming]
 giscus_comments: true
 ---
 

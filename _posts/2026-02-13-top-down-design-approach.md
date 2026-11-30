@@ -3,8 +3,8 @@ layout: post
 title: Top-Down Design Approach
 date: 2026-02-12 12:00:00
 description: An introduction to the Top-Down Design approach in engineering and software development, explaining its benefits and methodology.
-tags: design, engineering, Systems, Software
-categories: Engineering
+tags: [design, software]
+categories: [Engineering]
 featured: false
 pretty_table: true
 giscus_comments: true

@@ -3,8 +3,8 @@ layout: post
 title: How the Compiler Toolchain Works - C Post 04
 date: 2025-01-17 16:40:16
 description: Understanding how a C compiler toolchain transforms source code into an executable by breaking it into preprocessing, compilation, assembly, and linking.
-tags:
-categories: Programming
+tags: [c-programming]
+categories: [Programming]
 featured: false
 giscus_comments: true
 ---

@@ -3,8 +3,8 @@ layout: post
 title: Must-Have Skills for Mechatronics Engineers in 2026
 date: 2026-04-04
 description: A practical and realistic guide to the essential skills every mechatronics engineer must develop to stay relevant in 2026 and beyond.
-tags: [mechatronics, engineering skills, robotics, embedded systems, automation, industry 4.0]
-categories: Programming
+tags: [mechatronics, robotics, automation]
+categories: [Mechatronics]
 featured: false
 pretty_table: true
 ---

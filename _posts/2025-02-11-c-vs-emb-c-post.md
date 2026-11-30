@@ -3,8 +3,8 @@ layout: post
 title: Difference Between C and Embedded C
 date: 2025-02-02 16:40:16
 description: A guide on writing and using libraries in C, covering static and dynamic libraries, header file organization, and linking.
-tags:
-categories: Programming
+tags: [c-programming, microcontrollers]
+categories: [Programming]
 pretty_table: true
 giscus_comments: true
 ---
