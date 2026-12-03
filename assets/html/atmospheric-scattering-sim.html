@@ -462,11 +462,11 @@
               <label for="slider-view">Observer Viewing Angle (&theta;<sub>v</sub>)</label>
               <span id="val-view" class="mono val-amber">90&deg;</span>
             </div>
-            <input id="slider-view" type="range" min="20" max="160" value="90" step="1" />
+            <input id="slider-view" type="range" min="10" max="170" value="90" step="1" />
             <div class="scale-labels">
-              <span>West (20&deg;)</span>
+              <span>West (10&deg;)</span>
               <span>Zenith (90&deg;)</span>
-              <span>East (160&deg;)</span>
+              <span>East (170&deg;)</span>
             </div>
           </div>
 
@@ -1075,6 +1075,34 @@
         return { x: ox + dx * tMin, y: oy + dy * tMin };
       }
 
+      /* Intersect infinite line P(t) = (ox + dx*t, oy + dy*t) with sky box [0, w] x [0, groundY] */
+      function clipLineToBox(ox, oy, dx, dy, minX, maxX, minY, maxY) {
+        var tMin = -Infinity, tMax = Infinity, t1, t2;
+        if (Math.abs(dx) < 1e-6) {
+          if (ox < minX || ox > maxX) return null;
+        } else {
+          t1 = (minX - ox) / dx;
+          t2 = (maxX - ox) / dx;
+          tMin = Math.max(tMin, Math.min(t1, t2));
+          tMax = Math.min(tMax, Math.max(t1, t2));
+        }
+        if (Math.abs(dy) < 1e-6) {
+          if (oy < minY || oy > maxY) return null;
+        } else {
+          t1 = (minY - oy) / dy;
+          t2 = (maxY - oy) / dy;
+          tMin = Math.max(tMin, Math.min(t1, t2));
+          tMax = Math.min(tMax, Math.max(t1, t2));
+        }
+        if (tMax <= tMin) return null;
+        return {
+          x1: ox + dx * tMin,
+          y1: oy + dy * tMin,
+          x2: ox + dx * tMax,
+          y2: oy + dy * tMax
+        };
+      }
+
       function sampleRayleighAngle() {
         /* Rejection sample p(theta) proportional to 1 + cos^2(theta) on [0, 2*pi] */
         var a, c;
@@ -1294,67 +1322,116 @@
         var viewRad = (state.viewAngleDeg * Math.PI) / 180.0;
         var sunRad = (state.sunElDeg * Math.PI) / 180.0;
 
-        /* Fixed scattering parcel in the sky so Sun position stays completely independent of viewing angle */
-        var molX = w * 0.50;
-        var maxOffset = w * 0.43;
-        var H = Math.min(h * 0.30, maxOffset * Math.tan((20.0 * Math.PI) / 180.0));
-        var molY = groundY - H;
-
-        /* Observer slides along the ground so viewing ray meets (molX, molY) at exact angle viewAngleDeg */
+        /* Fixed Observer on the ground; viewing ray sweeps across the sky dome */
+        var obsX = w * 0.50;
         var obsY = groundY - 4;
-        var obsX = molX + (obsY - molY) * (Math.cos(viewRad) / Math.sin(viewRad));
+        var viewDist = Math.min(w * 0.36, h * 0.42);
+        var vx = -Math.cos(viewRad);
+        var vy = -Math.sin(viewRad);
+        var molX = obsX + vx * viewDist;
+        var molY = obsY + vy * viewDist;
 
-        /* Fixed Sun on elevation arc centered at (molX, molY) - invariant to viewAngleDeg */
-        var sunDist = Math.min(molX - 42, molY - 30);
+        /* Fixed distant-Sun direction (invariant to viewAngleDeg) */
         var toSunX = -Math.cos(sunRad);
         var toSunY = -Math.sin(sunRad);
         var kInX = -toSunX;
         var kInY = -toSunY;
-        var sunX = molX + toSunX * sunDist;
-        var sunY = molY + toSunY * sunDist;
-
-        /* Viewing direction from observer toward parcel; kOut is from parcel to observer */
         var kOutX = Math.cos(viewRad);
         var kOutY = Math.sin(viewRad);
         var directSunColor = computeDirectSunColor(state.sunElDeg, state.mode, state.cloudTau);
 
-        /* Subtle solar elevation arc (West to Zenith) */
+        /* Fixed sunward sky glare anchored to fixed Observer + solar elevation */
+        var sunAnchor = rayBoxEntry(obsX, obsY, toSunX, toSunY, 16, w - 16, 16, groundY - 16);
+        var glareR = Math.min(w, h) * 0.46;
+        var skyGlare = ctx.createRadialGradient(sunAnchor.x, sunAnchor.y, 4, sunAnchor.x, sunAnchor.y, glareR);
+        skyGlare.addColorStop(0, directSunColor);
+        skyGlare.addColorStop(1, 'rgba(253, 224, 71, 0)');
         ctx.save();
-        ctx.strokeStyle = 'rgba(253, 224, 71, 0.14)';
-        ctx.setLineDash([4, 6]);
-        ctx.lineWidth = 1.2;
+        ctx.globalAlpha = 0.24;
+        ctx.fillStyle = skyGlare;
         ctx.beginPath();
-        ctx.arc(molX, molY, sunDist, Math.PI, Math.PI * 1.5);
+        ctx.arc(sunAnchor.x, sunAnchor.y, glareR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        /* Broad curtain of fixed parallel sunlight rays across the sky */
+        var perpX = -kInY;
+        var perpY = kInX;
+        var latSpacing = 62;
+        var latMax = Math.ceil(Math.hypot(w, groundY) / latSpacing) * latSpacing;
+        var latOff, seg, arrowDist, ax, ay, rayAng;
+        ctx.save();
+        rayAng = Math.atan2(kInY, kInX);
+        for (latOff = -latMax; latOff <= latMax; latOff += latSpacing) {
+          seg = clipLineToBox(w * 0.50 + perpX * latOff, groundY * 0.48 + perpY * latOff, kInX, kInY, 0, w, 0, groundY);
+          if (!seg) continue;
+          ctx.strokeStyle = 'rgba(253, 224, 71, 0.16)';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(seg.x1, seg.y1);
+          ctx.lineTo(seg.x2, seg.y2);
+          ctx.stroke();
+
+          arrowDist = Math.min(34, Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1) * 0.45);
+          if (arrowDist > 12) {
+            ax = seg.x1 + kInX * arrowDist;
+            ay = seg.y1 + kInY * arrowDist;
+            ctx.fillStyle = 'rgba(253, 224, 71, 0.34)';
+            ctx.beginPath();
+            ctx.moveTo(ax, ay);
+            ctx.lineTo(ax - 6 * Math.cos(rayAng - 0.45), ay - 6 * Math.sin(rayAng - 0.45));
+            ctx.lineTo(ax - 6 * Math.cos(rayAng + 0.45), ay - 6 * Math.sin(rayAng + 0.45));
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+
+        /* Subtle viewing-dome sweep arc centered on fixed Observer */
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+        ctx.setLineDash([4, 6]);
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.arc(obsX, obsY, viewDist, Math.PI, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
 
-        /* Draw fixed Sun disc at (sunX, sunY) */
-        var sunGlow = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, 34);
-        sunGlow.addColorStop(0, directSunColor);
-        sunGlow.addColorStop(1, 'rgba(253, 224, 71, 0)');
-        ctx.fillStyle = sunGlow;
+        /* Fixed distant-Sun direction badge (invariant to viewAngleDeg) */
+        var badgeText = 'Distant Sun (' + state.sunElDeg + '\u00B0) \u2014 parallel rays';
+        var badgeW = 196;
+        var badgeX = Math.min(Math.max(10, sunAnchor.x + 6), Math.max(10, w - badgeW - 10));
+        var badgeY = Math.min(Math.max(10, sunAnchor.y + 6), groundY - 30);
+        ctx.save();
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.38)';
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.arc(sunX, sunY, 34, 0, Math.PI * 2);
+        ctx.roundRect(badgeX, badgeY, badgeW, 22, 6);
         ctx.fill();
+        ctx.stroke();
         ctx.fillStyle = directSunColor;
         ctx.beginPath();
-        ctx.arc(sunX, sunY, 11, 0, Math.PI * 2);
+        ctx.arc(badgeX + 12, badgeY + 11, 4, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#fde68a';
-        ctx.font = '600 10px sans-serif';
+        ctx.font = '600 10.5px sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText('Sun (' + state.sunElDeg + '\u00B0)', sunX + 14, Math.max(16, sunY + 4));
+        ctx.textBaseline = 'middle';
+        ctx.fillText(badgeText, badgeX + 21, badgeY + 11.5);
+        ctx.restore();
 
-        /* Incident solar beam directly from Sun disc to parcel + dashed forward continuation */
+        /* Active parallel solar beam entering the viewed scattering parcel */
+        var entry = rayBoxEntry(molX, molY, toSunX, toSunY, 0, w, 0, groundY);
         ctx.save();
-        ctx.strokeStyle = 'rgba(253, 224, 71, 0.45)';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.52)';
+        ctx.lineWidth = 2.1;
         ctx.beginPath();
-        ctx.moveTo(sunX, sunY);
+        ctx.moveTo(entry.x, entry.y);
         ctx.lineTo(molX, molY);
         ctx.stroke();
 
-        ctx.strokeStyle = 'rgba(253, 224, 71, 0.3)';
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.34)';
         ctx.setLineDash([4, 4]);
         ctx.lineWidth = 1.2;
         ctx.beginPath();
@@ -1363,10 +1440,10 @@
         ctx.stroke();
         ctx.restore();
 
-        /* Scattered beam from parcel to observer */
+        /* Scattered beam from parcel to fixed Observer */
         ctx.save();
-        ctx.strokeStyle = state.mode === 'rayleigh' ? 'rgba(56, 189, 248, 0.65)' : 'rgba(226, 232, 240, 0.58)';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = state.mode === 'rayleigh' ? 'rgba(56, 189, 248, 0.68)' : 'rgba(226, 232, 240, 0.60)';
+        ctx.lineWidth = 2.1;
         ctx.beginPath();
         ctx.moveTo(molX, molY);
         ctx.lineTo(obsX, obsY);
@@ -1398,14 +1475,19 @@
         }
 
         if (state.showEfield) {
-          drawEFieldWave(sunX, sunY, molX, molY, false, state.mode, gammaRad, state.cloudTau, state.time * 4.2);
+          drawEFieldWave(entry.x, entry.y, molX, molY, false, state.mode, gammaRad, state.cloudTau, state.time * 4.2);
           drawEFieldWave(molX, molY, obsX, obsY, true, state.mode, gammaRad, state.cloudTau, state.time * 4.2);
         }
 
-        /* Phase-sampled Monte Carlo photons originating from Sun disc */
+        /* Phase-sampled Monte Carlo photons along parallel solar wavefront */
         if (state.showPhotons) {
-          if (!state.paused && Math.random() < 0.5) {
-            spawnPhoton(sunX, sunY, kInX, kInY);
+          if (!state.paused && Math.random() < 0.55) {
+            if (Math.random() < 0.75) {
+              spawnPhoton(entry.x, entry.y, kInX, kInY);
+            } else {
+              var ambSeg = clipLineToBox(w * Math.random(), groundY * Math.random(), kInX, kInY, 0, w, 0, groundY);
+              if (ambSeg) spawnPhoton(ambSeg.x1, ambSeg.y1, kInX, kInY);
+            }
           }
           var i, p, distMol, spd, scatterAng, baseAng, prob;
           for (i = state.photons.length - 1; i >= 0; i--) {
