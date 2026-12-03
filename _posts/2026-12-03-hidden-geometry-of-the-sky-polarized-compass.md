@@ -48,6 +48,21 @@ Closer to the ground, sunlight encounters larger particles such as dust, sea sal
 
 - **Depolarization:** Inside a cloud or thick mist, photons bounce repeatedly between droplets in multiple scattering. Each bounce scrambles the polarization direction, lowering the **Degree of Linear Polarization (DoLP)** and introducing noise or shifts into the **Angle of Polarization (AoP)**.
 
+<div class="my-4">
+<iframe id="atm-sim-frame" src="{{ '/assets/html/atmospheric-scattering-sim.html' | relative_url }}" title="Interactive Atmospheric Light Scattering and Skylight Polarization Simulation" width="100%" height="860" style="border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 12px; background: #0b1120; display: block;" loading="lazy"></iframe>
+</div>
+<div class="caption">
+Interactive simulation: adjust sun elevation, viewing angle, and Rayleigh vs. Mie cloud regimes to see exact dipole polarization, Beer–Lambert spectral transmittance, and the live sky-dome polarization pattern. (<a href="{{ '/assets/html/atmospheric-scattering-sim.html' | relative_url }}" target="_blank" rel="noopener">Open full-screen</a>)
+</div>
+<script>
+window.addEventListener('message', function (e) {
+  if (e.data && e.data.type === 'atm-sim-resize' && typeof e.data.height === 'number') {
+    var frame = document.getElementById('atm-sim-frame');
+    if (frame) { frame.style.height = Math.max(480, e.data.height + 8) + 'px'; }
+  }
+});
+</script>
+
 Many animals evolved to use this sky pattern for navigation. Desert ants (*Cataglyphis*), honeybees, dung beetles, and crickets have specialized photoreceptors in the **Dorsal Rim Area (DRA)** of their compound eyes. Arranged at orthogonal angles, these receptors function as biological polarization analyzers. Even when the sun is hidden behind a cloud or terrain, a small patch of blue sky is enough for these insects to read the polarization pattern, infer the sun's position, and orient themselves.
 
 To measure, analyze, or build optical systems that use this phenomenon, we need a precise mathematical way to describe polarization states. In the next post, we will introduce **Stokes parameters** ($$S_0, S_1, S_2$$), **Degree of Linear Polarization (DoLP)**, and **Angle of Polarization (AoP)**, and look at how to represent them cleanly without mathematical discontinuities.
