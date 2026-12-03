@@ -62,6 +62,7 @@ module ExternalPosts
       doc.data['description'] = content[:summary]
       doc.data['date'] = content[:published]
       doc.data['redirect'] = url
+      doc.data['sitemap'] = false
       doc.content = content[:content]
       site.collections['posts'].docs << doc
     end
