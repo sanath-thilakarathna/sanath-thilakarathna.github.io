@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atmospheric Light Scattering &amp; Skylight Polarization</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --bg-page: #0b1120;
+      --bg-card: rgba(15, 23, 42, 0.9);
+      --bg-inset: rgba(2, 6, 23, 0.85);
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #38bdf8;
+      --amber: #fbbf24;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    body { padding: 14px; }
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .sim-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .sim-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+    }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+    .sim-header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: -0.01em;
+    }
+    .sim-header p {
+      margin: 3px 0 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .mode-switch {
+      display: inline-flex;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .mode-btn {
+      border: 0;
+      border-radius: 7px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text-muted);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .mode-btn:hover { color: #f8fafc; }
+    .mode-btn.active-rayleigh {
+      background: #38bdf8;
+      color: #020617;
+    }
+    .mode-btn.active-mie {
+      background: #e2e8f0;
+      color: #020617;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(290px, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 820px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 440px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #020617;
+      border: 1px solid rgba(30, 41, 59, 0.9);
+    }
+    @media (max-width: 600px) {
+      .canvas-wrap { height: 360px; }
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .legend-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+      margin-top: 10px;
+      padding: 8px 11px;
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+    .legend-title {
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .btn-pause {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-pause:hover { background: #1e293b; }
+    .mode-caption {
+      margin: 10px 2px 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card-title {
+      margin: 0 0 12px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #cbd5e1;
+    }
+    .control-group {
+      margin-bottom: 13px;
+    }
+    .control-group:last-child { margin-bottom: 0; }
+    .control-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      margin-bottom: 5px;
+    }
+    .control-head label { font-weight: 500; color: #e2e8f0; }
+    .val-sky { color: var(--accent); font-weight: 600; }
+    .val-amber { color: var(--amber); font-weight: 600; }
+    .val-slate { color: #cbd5e1; font-weight: 600; }
+    .scale-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text-dim);
+      margin-top: 3px;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: #1e293b;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+    }
+    .hidden { display: none; }
+
+    .checks {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-top: 4px;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.79rem;
+      color: #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+    }
+    .check-row input {
+      width: 15px;
+      height: 15px;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .metric-box {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+    .metric-box.span-2 { grid-column: span 2; }
+    .metric-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .metric-val {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-top: 2px;
+    }
+    .dolp-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .dolp-bar-bg {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: #1e293b;
+      margin-top: 7px;
+      overflow: hidden;
+    }
+    .dolp-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0284c7, #67e8f9);
+      transition: width 0.12s ease;
+    }
+    .dolp-bar-fill.mie {
+      background: linear-gradient(90deg, #64748b, #cbd5e1);
+    }
+    .metric-sub {
+      font-size: 10.5px;
+      color: var(--text-dim);
+      margin-top: 5px;
+    }
+
+    .trans-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .trans-row {
+      display: grid;
+      grid-template-columns: 54px 1fr 42px;
+      align-items: center;
+      gap: 7px;
+      font-size: 10.5px;
+    }
+    .trans-track {
+      height: 6px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .trans-fill { height: 100%; border-radius: 999px; }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .swatch-box {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      flex-shrink: 0;
+    }
+    .swatch-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .swatch-name {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+
+    .fisheye-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .fisheye-box {
+      width: 150px;
+      height: 150px;
+      flex-shrink: 0;
+    }
+    .fisheye-info {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .fisheye-colorbar {
+      height: 8px;
+      border-radius: 999px;
+      margin: 8px 0 3px;
+      background: linear-gradient(90deg, #440154, #3b528b, #21918c, #5ec962, #fde725);
+    }
+  </style>
+</head>
+<body>
+  <div class="sim-shell">
+    <header class="sim-header">
+      <div>
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span>Physically Based Atmospheric Optics</span>
+        </div>
+        <h1>Rayleigh vs. Mie Scattering &amp; Skylight Polarization</h1>
+        <p>Single-scattering radiative transfer, CIE 1931 spectral color, Kasten–Young air mass, and Rayleigh/Henyey–Greenstein phase functions.</p>
+      </div>
+      <div class="mode-switch">
+        <button id="btn-rayleigh" class="mode-btn active-rayleigh" type="button">Rayleigh (Clear Sky)</button>
+        <button id="btn-mie" class="mode-btn" type="button">Mie &amp; Multiple (Clouds)</button>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <div class="card">
+        <div id="canvas-container" class="canvas-wrap">
+          <canvas id="simCanvas"></canvas>
+          <button id="btn-playpause" class="btn-pause" type="button">Pause</button>
+        </div>
+        <div class="legend-strip">
+          <span class="legend-title">Legend (&tau;<sub>R</sub> &prop; &lambda;<sup>&minus;4</sup>):</span>
+          <span class="legend-item"><span class="dot" style="background:#60a5fa;"></span><span>450 nm (&tau;<sub>R</sub>=0.221)</span></span>
+          <span class="legend-item"><span class="dot" style="background:#34d399;"></span><span>550 nm (&tau;<sub>R</sub>=0.097)</span></span>
+          <span class="legend-item"><span class="dot" style="background:#fb7185;"></span><span>650 nm (&tau;<sub>R</sub>=0.049)</span></span>
+          <span class="legend-item"><span class="mono" style="color:#38bdf8;font-weight:700;">&#8857;</span><span>E<sub>&perp;</sub> (out of plane)</span></span>
+          <span class="legend-item"><span class="mono" style="color:#fbbf24;font-weight:700;">&updownarrow;</span><span>E<sub>&parallel;</sub> (in plane)</span></span>
+        </div>
+        <p id="mode-caption" class="mode-caption">
+          <strong style="color:#38bdf8;">Rayleigh Regime:</strong> Air molecules (~0.3 nm) scatter short wavelengths via &tau;<sub>R</sub>(&lambda;) &prop; &lambda;<sup>&minus;4</sup>. An oscillating dipole cannot radiate along its axis, so E<sub>&parallel;</sub> vanishes at &gamma; = 90&deg; (DoLP = sin&sup2;&gamma; / (1 + cos&sup2;&gamma;) = 100%).
+        </p>
+      </div>
+
+      <div class="right-col">
+        <div class="card">
+          <h2 class="card-title">Simulation Controls</h2>
+
+          <div class="control-group">
+            <div class="control-head">
+              <label for="slider-sun">Sun Elevation (&alpha;<sub>s</sub>, West)</label>
+              <span id="val-sun" class="mono val-sky">35&deg;</span>
+            </div>
+            <input id="slider-sun" type="range" min="1" max="90" value="35" step="1" />
+            <div class="scale-labels">
+              <span>Horizon (1&deg;)</span>
+              <span>Midday (90&deg;)</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <label for="slider-view">Observer Viewing Angle (&theta;<sub>v</sub>)</label>
+              <span id="val-view" class="mono val-amber">90&deg;</span>
+            </div>
+            <input id="slider-view" type="range" min="10" max="170" value="90" step="1" />
+            <div class="scale-labels">
+              <span>West (10&deg;)</span>
+              <span>Zenith (90&deg;)</span>
+              <span>East (170&deg;)</span>
+            </div>
+          </div>
+
+          <div id="group-tau" class="control-group hidden">
+            <div class="control-head">
+              <label for="slider-tau">Cloud Optical Depth (&tau;<sub>c</sub>)</label>
+              <span id="val-tau" class="mono val-slate">4.0</span>
+            </div>
+            <input id="slider-tau" type="range" min="0.5" max="10" value="4.0" step="0.5" />
+            <div class="scale-labels">
+              <span>Thin Haze (0.5)</span>
+              <span>Thick Cloud (10.0)</span>
+            </div>
+          </div>
+
+          <div class="checks">
+            <label class="check-row">
+              <input id="chk-efield" type="checkbox" checked />
+              <span>Show Transverse E-Field (E<sub>&perp;</sub> &#8857; &amp; E<sub>&parallel;</sub> &updownarrow;)</span>
+            </label>
+            <label class="check-row">
+              <input id="chk-photons" type="checkbox" checked />
+              <span>Show Phase-Sampled Photons</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Live Physics Readout</h2>
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">Scattering Angle (&gamma;)</div>
+              <div id="readout-gamma" class="mono metric-val">55.0&deg;</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Kasten–Young Air Mass</div>
+              <div id="readout-airmass" class="mono metric-val">1.74&times;</div>
+            </div>
+
+            <div class="metric-box span-2">
+              <div class="dolp-head">
+                <span class="metric-label">Degree of Linear Polarization (DoLP)</span>
+                <span id="readout-dolp" class="mono" style="font-size:1.05rem;font-weight:700;color:#38bdf8;">50.4%</span>
+              </div>
+              <div class="dolp-bar-bg">
+                <div id="bar-dolp" class="dolp-bar-fill" style="width:50%;"></div>
+              </div>
+              <div id="readout-dolp-note" class="metric-sub">Ideal: 50.4% | Dry air (&delta;=0.0279): 47.7% | I<sub>&perp;</sub>: 75% I<sub>&parallel;</sub>: 25%</div>
+            </div>
+
+            <div class="metric-box span-2">
+              <div class="metric-label">Beer–Lambert Direct Beam Transmittance exp(&minus;m&tau;)</div>
+              <div class="trans-bars">
+                <div class="trans-row">
+                  <span class="mono" style="color:#60a5fa;">450 nm</span>
+                  <div class="trans-track"><div id="tbar-b" class="trans-fill" style="background:#60a5fa;width:68%;"></div></div>
+                  <span id="tval-b" class="mono" style="text-align:right;">68%</span>
+                </div>
+                <div class="trans-row">
+                  <span class="mono" style="color:#34d399;">550 nm</span>
+                  <div class="trans-track"><div id="tbar-g" class="trans-fill" style="background:#34d399;width:81%;"></div></div>
+                  <span id="tval-g" class="mono" style="text-align:right;">81%</span>
+                </div>
+                <div class="trans-row">
+                  <span class="mono" style="color:#fb7185;">650 nm</span>
+                  <div class="trans-track"><div id="tbar-r" class="trans-fill" style="background:#fb7185;width:89%;"></div></div>
+                  <span id="tval-r" class="mono" style="text-align:right;">89%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="swatch-grid">
+            <div class="swatch-box">
+              <span id="swatch-sky" class="swatch" style="background:#38bdf8;"></span>
+              <div>
+                <div class="swatch-label">Viewed Sky</div>
+                <div id="label-sky" class="swatch-name">Clear Blue</div>
+              </div>
+            </div>
+            <div class="swatch-box">
+              <span id="swatch-sun" class="swatch" style="background:#fef9c3;"></span>
+              <div>
+                <div class="swatch-label">Direct Sun</div>
+                <div id="label-sun" class="swatch-name">Warm White</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">All-Sky Polarization Dome (Equidistant Fisheye)</h2>
+          <div class="fisheye-row">
+            <div class="fisheye-box">
+              <canvas id="fisheyeCanvas"></canvas>
+            </div>
+            <div class="fisheye-info">
+              <div>Live 3D sky dome along the <strong style="color:#e2e8f0;">W–Zenith–E</strong> plane.</div>
+              <div style="margin-top:4px;">Yellow dot = Sun. Red crosshair = your current viewing ray (&theta;<sub>v</sub>). White ticks = AoP (&perp; scattering plane).</div>
+              <div class="fisheye-colorbar"></div>
+              <div class="scale-labels" style="margin-top:0;">
+                <span>0% DoLP</span>
+                <span>50%</span>
+                <span>100%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var canvas = document.getElementById('simCanvas');
+      var ctx = canvas.getContext('2d');
+      var container = document.getElementById('canvas-container');
+      var fisheyeCanvas = document.getElementById('fisheyeCanvas');
+      var fctx = fisheyeCanvas.getContext('2d');
+
+      var sliderSun = document.getElementById('slider-sun');
+      var sliderView = document.getElementById('slider-view');
+      var sliderTau = document.getElementById('slider-tau');
+      var groupTau = document.getElementById('group-tau');
+      var valSun = document.getElementById('val-sun');
+      var valView = document.getElementById('val-view');
+      var valTau = document.getElementById('val-tau');
+      var chkEfield = document.getElementById('chk-efield');
+      var chkPhotons = document.getElementById('chk-photons');
+      var btnRayleigh = document.getElementById('btn-rayleigh');
+      var btnMie = document.getElementById('btn-mie');
+      var btnPlayPause = document.getElementById('btn-playpause');
+      var modeCaption = document.getElementById('mode-caption');
+
+      var readoutGamma = document.getElementById('readout-gamma');
+      var readoutAirmass = document.getElementById('readout-airmass');
+      var readoutDolp = document.getElementById('readout-dolp');
+      var barDolp = document.getElementById('bar-dolp');
+      var readoutDolpNote = document.getElementById('readout-dolp-note');
+      var tbarB = document.getElementById('tbar-b');
+      var tbarG = document.getElementById('tbar-g');
+      var tbarR = document.getElementById('tbar-r');
+      var tvalB = document.getElementById('tval-b');
+      var tvalG = document.getElementById('tval-g');
+      var tvalR = document.getElementById('tval-r');
+      var swatchSky = document.getElementById('swatch-sky');
+      var labelSky = document.getElementById('label-sky');
+      var swatchSun = document.getElementById('swatch-sun');
+      var labelSun = document.getElementById('label-sun');
+
+      var state = {
+        mode: 'rayleigh',
+        sunElDeg: 35,
+        viewAngleDeg: 90,
+        cloudTau: 4.0,
+        showEfield: true,
+        showPhotons: true,
+        paused: false,
+        time: 0,
+        photons: [],
+        fisheyeDirty: true
+      };
+
+      /* CIE 1931 2-deg color matching functions, 400..700 nm in 20 nm steps */
+      var WL_NM = [400, 420, 440, 460, 480, 500, 520, 540, 560, 580, 600, 620, 640, 660, 680, 700];
+      var CIE_X = [0.0143, 0.1344, 0.3483, 0.2908, 0.0956, 0.0049, 0.0633, 0.2904, 0.5945, 0.9163, 1.0622, 0.8544, 0.4479, 0.1649, 0.0468, 0.0114];
+      var CIE_Y = [0.0004, 0.0040, 0.0230, 0.0600, 0.1390, 0.3230, 0.7100, 0.9540, 0.9950, 0.8700, 0.6310, 0.3810, 0.1750, 0.0610, 0.0170, 0.0041];
+      var CIE_Z = [0.0679, 0.6456, 1.7471, 1.6692, 0.8130, 0.2720, 0.0782, 0.0203, 0.0039, 0.0017, 0.0008, 0.0002, 0.0000, 0.0000, 0.0000, 0.0000];
+      /* 300 DU stratospheric ozone Chappuis-band optical depth */
+      var TAU_O3 = [0.0000, 0.0000, 0.0003, 0.0011, 0.0044, 0.0094, 0.0147, 0.0228, 0.0308, 0.0361, 0.0394, 0.0315, 0.0235, 0.0156, 0.0098, 0.0063];
+
+      var TAU_RAYLEIGH = [];
+      var SOLAR_I0 = [];
+      (function initSpectra() {
+        var i, um, m, planckSumY = 0;
+        var c2 = 0.01438777 / 5778.0;
+        for (i = 0; i < WL_NM.length; i++) {
+          um = WL_NM[i] / 1000.0;
+          TAU_RAYLEIGH.push(0.008569 * Math.pow(um, -4) * (1 + 0.0113 * Math.pow(um, -2) + 0.00013 * Math.pow(um, -4)));
+          m = um * 1e-6;
+          SOLAR_I0.push(Math.pow(m, -5) / (Math.exp(c2 / m) - 1.0));
+          planckSumY += SOLAR_I0[i] * CIE_Y[i];
+        }
+        for (i = 0; i < WL_NM.length; i++) {
+          SOLAR_I0[i] /= planckSumY;
+        }
+      })();
+
+      var PHOTON_SPECS = [
+        { wlNm: 450, color: '#60a5fa', speed: 2.5 },
+        { wlNm: 550, color: '#34d399', speed: 2.5 },
+        { wlNm: 650, color: '#fb7185', speed: 2.5 }
+      ];
+
+      function rayleighOpticalDepth(wlNm) {
+        var um = wlNm / 1000.0;
+        return 0.008569 * Math.pow(um, -4) * (1 + 0.0113 * Math.pow(um, -2) + 0.00013 * Math.pow(um, -4));
+      }
+
+      /* Kasten & Young (1989) air mass */
+      function computeAirMass(elDeg) {
+        var el = Math.max(0.5, Math.min(90.0, elDeg));
+        var z = 90.0 - el;
+        return 1.0 / (Math.cos((z * Math.PI) / 180.0) + 0.50572 * Math.pow(96.07995 - z, -1.6364));
+      }
+
+      /* Chandrasekhar / Rayleigh phase function */
+      function rayleighPhase(cosG) {
+        return 0.75 * (1.0 + cosG * cosG);
+      }
+
+      /* Henyey-Greenstein cloud phase function (g = 0.85) */
+      function hgPhase(cosG, g) {
+        var denom = 1.0 + g * g - 2.0 * g * cosG;
+        return (1.0 - g * g) / Math.pow(Math.max(1e-6, denom), 1.5);
+      }
+
+      function computeDolpMetrics(gammaRad, mode, cloudTau) {
+        var c = Math.cos(gammaRad);
+        var s2 = Math.sin(gammaRad) * Math.sin(gammaRad);
+        var denom = 1.0 + c * c;
+        var ideal = s2 / denom;
+        var delta = 0.0279;
+        var dryAir = ((1.0 - delta) * s2) / ((1.0 + delta) + (1.0 - delta) * c * c);
+        if (mode === 'rayleigh') {
+          return {
+            ideal: ideal,
+            dryAir: dryAir,
+            effective: ideal,
+            iPerpFrac: 1.0 / denom,
+            iParaFrac: (c * c) / denom
+          };
+        }
+        var tauR550 = 0.0974;
+        var pr = rayleighPhase(c);
+        var phg = hgPhase(c, 0.85);
+        var num = tauR550 * pr + 0.12 * cloudTau * Math.exp(-0.45 * cloudTau) * phg;
+        var den = tauR550 * pr + cloudTau * phg + cloudTau * cloudTau;
+        var eff = ideal * (num / den);
+        return {
+          ideal: ideal,
+          dryAir: dryAir,
+          effective: eff,
+          iPerpFrac: 0.5 * (1.0 + eff),
+          iParaFrac: 0.5 * (1.0 - eff)
+        };
+      }
+
+      function xyzToSrgbCss(X, Y, Z, exposure, preserveChroma) {
+        var r = 3.2406 * X - 1.5372 * Y - 0.4986 * Z;
+        var g = -0.9689 * X + 1.8758 * Y + 0.0415 * Z;
+        var b = 0.0557 * X - 0.2040 * Y + 1.0570 * Z;
+        r = Math.max(0.0, r) * exposure;
+        g = Math.max(0.0, g) * exposure;
+        b = Math.max(0.0, b) * exposure;
+        if (preserveChroma) {
+          var mx = Math.max(r, g, b);
+          if (mx > 1.0) {
+            r /= mx;
+            g /= mx;
+            b /= mx;
+          }
+        } else {
+          r = 1.0 - Math.exp(-r);
+          g = 1.0 - Math.exp(-g);
+          b = 1.0 - Math.exp(-b);
+        }
+        function gammaEnc(u) {
+          return u <= 0.0031308 ? 12.92 * u : 1.055 * Math.pow(u, 1.0 / 2.4) - 0.055;
+        }
+        var sr = Math.round(255 * Math.min(1, Math.max(0, gammaEnc(r))));
+        var sg = Math.round(255 * Math.min(1, Math.max(0, gammaEnc(g))));
+        var sb = Math.round(255 * Math.min(1, Math.max(0, gammaEnc(b))));
+        return 'rgb(' + sr + ',' + sg + ',' + sb + ')';
+      }
+
+      function computeDirectSunColor(sunElDeg, mode, cloudTau) {
+        var ms = computeAirMass(sunElDeg);
+        var tauM = mode === 'mie' ? cloudTau : 0.0;
+        var X = 0, Y = 0, Z = 0, i, tau, trans, rad;
+        for (i = 0; i < WL_NM.length; i++) {
+          tau = TAU_RAYLEIGH[i] + TAU_O3[i] + 0.18 * tauM;
+          trans = Math.exp(-ms * tau);
+          rad = SOLAR_I0[i] * (trans + (mode === 'mie' ? 0.14 * (1 - Math.exp(-tauM)) * Math.exp(-0.15 * ms) : 0));
+          X += rad * CIE_X[i];
+          Y += rad * CIE_Y[i];
+          Z += rad * CIE_Z[i];
+        }
+        return xyzToSrgbCss(X, Y, Z, 1.35, true);
+      }
+
+      function computeSkyColor(sunElDeg, viewAngleDeg, mode, cloudTau, exposure) {
+        var ms = computeAirMass(sunElDeg);
+        var viewEl = Math.max(2.0, Math.min(viewAngleDeg, 180.0 - viewAngleDeg));
+        var mv = computeAirMass(viewEl);
+        var gammaRad = (Math.abs(viewAngleDeg - sunElDeg) * Math.PI) / 180.0;
+        var cosG = Math.cos(gammaRad);
+        var pr = rayleighPhase(cosG);
+        var phg = hgPhase(cosG, 0.85);
+        var tauM = mode === 'mie' ? cloudTau : 0.0;
+        var X = 0, Y = 0, Z = 0, i, tau, pathInt, diff, rad;
+        for (i = 0; i < WL_NM.length; i++) {
+          tau = TAU_RAYLEIGH[i] + TAU_O3[i] + 0.25 * tauM;
+          if (Math.abs(mv - ms) < 1e-4) {
+            pathInt = mv * Math.exp(-ms * tau);
+          } else {
+            pathInt = ((Math.exp(-ms * tau) - Math.exp(-mv * tau)) / (tau * (mv - ms))) * mv;
+          }
+          diff = mode === 'mie' ? 0.22 * tauM * (1.0 - Math.exp(-tauM)) * Math.exp(-0.15 * ms) : 0.0;
+          rad = SOLAR_I0[i] * ((TAU_RAYLEIGH[i] * pr + 0.45 * tauM * phg) * pathInt + diff);
+          X += rad * CIE_X[i];
+          Y += rad * CIE_Y[i];
+          Z += rad * CIE_Z[i];
+        }
+        return xyzToSrgbCss(X, Y, Z, exposure, false);
+      }
+
+      function classifySkyLabel(sunElDeg, gammaDeg, mode, cloudTau) {
+        if (mode === 'mie') {
+          return cloudTau < 1.5 ? 'Hazy Pale Blue' : 'Overcast White / Gray';
+        }
+        if (sunElDeg < 8) return 'Deep Twilight Blue';
+        if (gammaDeg < 15) return 'Bright Solar Aureole';
+        if (sunElDeg < 22) return 'Golden-Hour Blue';
+        return 'Deep Rayleigh Blue';
+      }
+
+      function classifySunLabel(sunElDeg, mode, cloudTau) {
+        if (mode === 'mie' && cloudTau >= 2.5) return 'Diffused White';
+        if (sunElDeg < 8) return 'Deep Red-Orange';
+        if (sunElDeg < 18) return 'Amber-Orange';
+        if (sunElDeg < 32) return 'Golden Yellow';
+        return 'Warm White';
+      }
+
+      function viridisColor(t) {
+        var stops = [
+          [68, 1, 84],
+          [59, 82, 139],
+          [33, 145, 140],
+          [94, 201, 98],
+          [253, 231, 37]
+        ];
+        var v = Math.max(0, Math.min(1, t)) * 4;
+        var idx = Math.min(3, Math.floor(v));
+        var f = v - idx;
+        var c0 = stops[idx];
+        var c1 = stops[idx + 1];
+        return [
+          Math.round(c0[0] + (c1[0] - c0[0]) * f),
+          Math.round(c0[1] + (c1[1] - c0[1]) * f),
+          Math.round(c0[2] + (c1[2] - c0[2]) * f)
+        ];
+      }
+
+      function drawFisheyeDome() {
+        var size = 150;
+        var dpr = window.devicePixelRatio || 1;
+        fisheyeCanvas.width = size * dpr;
+        fisheyeCanvas.height = size * dpr;
+        fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fctx.clearRect(0, 0, size, size);
+
+        var cx = size * 0.5;
+        var cy = size * 0.5;
+        var R = size * 0.42;
+
+        /* Sun vector in ENU (East=x, North=y, Up=z); West sun has az = 270 deg */
+        var sunElRad = (state.sunElDeg * Math.PI) / 180.0;
+        var sunX = -Math.cos(sunElRad);
+        var sunY = 0;
+        var sunZ = Math.sin(sunElRad);
+
+        var imgSize = 150;
+        var off = document.createElement('canvas');
+        off.width = imgSize;
+        off.height = imgSize;
+        var octx = off.getContext('2d');
+        var img = octx.createImageData(imgSize, imgSize);
+        var data = img.data;
+        var px, py, dx, dy, rNorm, zen, az, sinZen, vx, vy, vz, cosG, gammaRad, dolp, rgb, k;
+
+        for (py = 0; py < imgSize; py++) {
+          for (px = 0; px < imgSize; px++) {
+            dx = (px + 0.5 - imgSize * 0.5) / (imgSize * 0.42);
+            dy = (imgSize * 0.5 - (py + 0.5)) / (imgSize * 0.42);
+            rNorm = Math.hypot(dx, dy);
+            k = (py * imgSize + px) * 4;
+            if (rNorm > 1.0) {
+              data[k + 3] = 0;
+              continue;
+            }
+            zen = rNorm * Math.PI * 0.5;
+            az = Math.atan2(dx, dy);
+            sinZen = Math.sin(zen);
+            vx = sinZen * Math.sin(az);
+            vy = sinZen * Math.cos(az);
+            vz = Math.cos(zen);
+            cosG = Math.max(-1, Math.min(1, vx * sunX + vy * sunY + vz * sunZ));
+            gammaRad = Math.acos(cosG);
+            dolp = computeDolpMetrics(gammaRad, state.mode, state.cloudTau).effective;
+            rgb = viridisColor(dolp);
+            data[k] = rgb[0];
+            data[k + 1] = rgb[1];
+            data[k + 2] = rgb[2];
+            data[k + 3] = 255;
+          }
+        }
+        octx.putImageData(img, 0, 0);
+        fctx.drawImage(off, 0, 0, size, size);
+
+        /* AoP ticks perpendicular to scattering plane (v x s projected onto sky circle) */
+        var gx, gy, ppx, ppy, rG, pLen, tickLen = 3.2;
+        var rx, ry, rz, eX, eY, nX, nY, projE, projN;
+        fctx.strokeStyle = 'rgba(255,255,255,0.78)';
+        fctx.lineWidth = 1.0;
+        for (gy = -0.85; gy <= 0.86; gy += 0.21) {
+          for (gx = -0.85; gx <= 0.86; gx += 0.21) {
+            rG = Math.hypot(gx, gy);
+            if (rG > 0.92 || rG < 0.05) continue;
+            zen = rG * Math.PI * 0.5;
+            az = Math.atan2(gx, gy);
+            sinZen = Math.sin(zen);
+            vx = sinZen * Math.sin(az);
+            vy = sinZen * Math.cos(az);
+            vz = Math.cos(zen);
+            /* Cross product v x sun gives E-field direction perpendicular to scattering plane */
+            rx = vy * sunZ - vz * sunY;
+            ry = vz * sunX - vx * sunZ;
+            rz = vx * sunY - vy * sunX;
+            /* Project onto local tangent basis (e_east, e_north, or radial/tangential in fisheye) */
+            eX = Math.cos(az);
+            eY = -Math.sin(az);
+            nX = Math.cos(zen) * Math.sin(az);
+            nY = Math.cos(zen) * Math.cos(az);
+            var nZ = -Math.sin(zen);
+            projE = rx * eX + ry * eY;
+            projN = rx * nX + ry * nY + rz * nZ;
+            /* Rotate tangent components back to image (East, North) */
+            var imgDx = projE * Math.cos(az) + projN * Math.sin(az);
+            var imgDy = -projE * Math.sin(az) + projN * Math.cos(az);
+            pLen = Math.hypot(imgDx, imgDy);
+            if (pLen < 1e-4) continue;
+            imgDx /= pLen;
+            imgDy /= pLen;
+            ppx = cx + gx * R;
+            ppy = cy - gy * R;
+            fctx.beginPath();
+            fctx.moveTo(ppx - imgDx * tickLen, ppy + imgDy * tickLen);
+            fctx.lineTo(ppx + imgDx * tickLen, ppy - imgDy * tickLen);
+            fctx.stroke();
+          }
+        }
+
+        /* Horizon circle & cardinal labels */
+        fctx.strokeStyle = '#94a3b8';
+        fctx.lineWidth = 1.4;
+        fctx.beginPath();
+        fctx.arc(cx, cy, R, 0, Math.PI * 2);
+        fctx.stroke();
+
+        fctx.fillStyle = '#cbd5e1';
+        fctx.font = '700 9px sans-serif';
+        fctx.textAlign = 'center';
+        fctx.textBaseline = 'middle';
+        fctx.fillText('N', cx, cy - R - 7);
+        fctx.fillText('S', cx, cy + R + 7);
+        fctx.fillText('W', cx - R - 8, cy);
+        fctx.fillText('E', cx + R + 8, cy);
+
+        /* Sun marker on West line */
+        var sunR = ((90.0 - state.sunElDeg) / 90.0) * R;
+        var sx = cx - sunR;
+        var sy = cy;
+        fctx.fillStyle = '#facc15';
+        fctx.strokeStyle = '#0f172a';
+        fctx.lineWidth = 1.5;
+        fctx.beginPath();
+        fctx.arc(sx, sy, 4.5, 0, Math.PI * 2);
+        fctx.fill();
+        fctx.stroke();
+
+        /* Current viewing ray crosshair along W-Zenith-E */
+        var viewOffset = ((state.viewAngleDeg - 90.0) / 90.0) * R;
+        var vxPx = cx + viewOffset;
+        fctx.strokeStyle = '#fb7185';
+        fctx.lineWidth = 1.6;
+        fctx.beginPath();
+        fctx.moveTo(vxPx - 5, cy);
+        fctx.lineTo(vxPx + 5, cy);
+        fctx.moveTo(vxPx, cy - 5);
+        fctx.lineTo(vxPx, cy + 5);
+        fctx.stroke();
+
+        state.fisheyeDirty = false;
+      }
+
+      function updateReadouts() {
+        valSun.textContent = state.sunElDeg + '\u00B0';
+        valView.textContent = state.viewAngleDeg + '\u00B0';
+        valTau.textContent = state.cloudTau.toFixed(1);
+
+        var gammaDeg = Math.abs(state.viewAngleDeg - state.sunElDeg);
+        var gammaRad = (gammaDeg * Math.PI) / 180.0;
+        var airMass = computeAirMass(state.sunElDeg);
+        var dolp = computeDolpMetrics(gammaRad, state.mode, state.cloudTau);
+
+        readoutGamma.textContent = gammaDeg.toFixed(1) + '\u00B0';
+        readoutAirmass.textContent = airMass.toFixed(2) + '\u00D7';
+        readoutDolp.textContent = (dolp.effective * 100).toFixed(1) + '%';
+        barDolp.style.width = Math.round(dolp.effective * 100) + '%';
+
+        if (state.mode === 'rayleigh') {
+          barDolp.className = 'dolp-bar-fill';
+          readoutDolpNote.textContent =
+            'Ideal: ' + (dolp.ideal * 100).toFixed(1) + '% | Dry air (\u03B4=0.0279): ' +
+            (dolp.dryAir * 100).toFixed(1) + '% | I\u22A5: ' +
+            Math.round(dolp.iPerpFrac * 100) + '% I\u2225: ' + Math.round(dolp.iParaFrac * 100) + '%';
+        } else {
+          barDolp.className = 'dolp-bar-fill mie';
+          readoutDolpNote.textContent =
+            'Ideal single-scatter: ' + (dolp.ideal * 100).toFixed(1) +
+            '% | Depolarized by cloud (\u03C4=' + state.cloudTau.toFixed(1) + ', g=0.85)';
+        }
+
+        /* Beer-Lambert direct beam transmittance at 450, 550, 650 nm */
+        var tauM = state.mode === 'mie' ? state.cloudTau * 0.25 : 0.0;
+        var tb = Math.exp(-airMass * (rayleighOpticalDepth(450) + 0.0007 + tauM));
+        var tg = Math.exp(-airMass * (rayleighOpticalDepth(550) + 0.0268 + tauM));
+        var tr = Math.exp(-airMass * (rayleighOpticalDepth(650) + 0.0195 + tauM));
+        tbarB.style.width = Math.round(tb * 100) + '%';
+        tbarG.style.width = Math.round(tg * 100) + '%';
+        tbarR.style.width = Math.round(tr * 100) + '%';
+        tvalB.textContent = Math.round(tb * 100) + '%';
+        tvalG.textContent = Math.round(tg * 100) + '%';
+        tvalR.textContent = Math.round(tr * 100) + '%';
+
+        var skyCss = computeSkyColor(state.sunElDeg, state.viewAngleDeg, state.mode, state.cloudTau, 3.8);
+        var sunCss = computeDirectSunColor(state.sunElDeg, state.mode, state.cloudTau);
+        swatchSky.style.background = skyCss;
+        swatchSun.style.background = sunCss;
+        labelSky.textContent = classifySkyLabel(state.sunElDeg, gammaDeg, state.mode, state.cloudTau);
+        labelSun.textContent = classifySunLabel(state.sunElDeg, state.mode, state.cloudTau);
+
+        state.fisheyeDirty = true;
+      }
+
+      function resizeCanvas() {
+        var rect = container.getBoundingClientRect();
+        var dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        state.fisheyeDirty = true;
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      sliderSun.addEventListener('input', function (e) {
+        state.sunElDeg = Number(e.target.value);
+        updateReadouts();
+      });
+      sliderView.addEventListener('input', function (e) {
+        state.viewAngleDeg = Number(e.target.value);
+        updateReadouts();
+      });
+      sliderTau.addEventListener('input', function (e) {
+        state.cloudTau = Number(e.target.value);
+        updateReadouts();
+      });
+      chkEfield.addEventListener('change', function (e) {
+        state.showEfield = e.target.checked;
+      });
+      chkPhotons.addEventListener('change', function (e) {
+        state.showPhotons = e.target.checked;
+      });
+
+      btnRayleigh.addEventListener('click', function () {
+        state.mode = 'rayleigh';
+        btnRayleigh.className = 'mode-btn active-rayleigh';
+        btnMie.className = 'mode-btn';
+        groupTau.className = 'control-group hidden';
+        modeCaption.innerHTML = '<strong style="color:#38bdf8;">Rayleigh Regime:</strong> Air molecules (~0.3 nm) scatter short wavelengths via &tau;<sub>R</sub>(&lambda;) &prop; &lambda;<sup>&minus;4</sup>. An oscillating dipole cannot radiate along its axis, so E<sub>&parallel;</sub> vanishes at &gamma; = 90&deg; (DoLP = sin&sup2;&gamma; / (1 + cos&sup2;&gamma;) = 100%).';
+        updateReadouts();
+      });
+      btnMie.addEventListener('click', function () {
+        state.mode = 'mie';
+        btnMie.className = 'mode-btn active-mie';
+        btnRayleigh.className = 'mode-btn';
+        groupTau.className = 'control-group';
+        modeCaption.innerHTML = '<strong style="color:#f1f5f9;">Mie &amp; Multiple Scattering:</strong> Cloud droplets (&ge; 1 &mu;m) scatter all wavelengths equally with strong forward peaking (Henyey–Greenstein g = 0.85), producing white/gray light and depolarizing multiple bounces.';
+        updateReadouts();
+      });
+      btnPlayPause.addEventListener('click', function () {
+        state.paused = !state.paused;
+        btnPlayPause.textContent = state.paused ? 'Resume' : 'Pause';
+      });
+
+      /* Exact ray-box entry point along direction (toSunX, toSunY) from origin (ox, oy) */
+      function rayBoxEntry(ox, oy, dx, dy, minX, maxX, minY, maxY) {
+        var tMin = Infinity, t;
+        if (dx < -1e-6) { t = (minX - ox) / dx; if (t > 0 && t < tMin) tMin = t; }
+        if (dx > 1e-6) { t = (maxX - ox) / dx; if (t > 0 && t < tMin) tMin = t; }
+        if (dy < -1e-6) { t = (minY - oy) / dy; if (t > 0 && t < tMin) tMin = t; }
+        if (dy > 1e-6) { t = (maxY - oy) / dy; if (t > 0 && t < tMin) tMin = t; }
+        if (!isFinite(tMin)) tMin = 150;
+        return { x: ox + dx * tMin, y: oy + dy * tMin };
+      }
+
+      /* Intersect infinite line P(t) = (ox + dx*t, oy + dy*t) with sky box [0, w] x [0, groundY] */
+      function clipLineToBox(ox, oy, dx, dy, minX, maxX, minY, maxY) {
+        var tMin = -Infinity, tMax = Infinity, t1, t2;
+        if (Math.abs(dx) < 1e-6) {
+          if (ox < minX || ox > maxX) return null;
+        } else {
+          t1 = (minX - ox) / dx;
+          t2 = (maxX - ox) / dx;
+          tMin = Math.max(tMin, Math.min(t1, t2));
+          tMax = Math.min(tMax, Math.max(t1, t2));
+        }
+        if (Math.abs(dy) < 1e-6) {
+          if (oy < minY || oy > maxY) return null;
+        } else {
+          t1 = (minY - oy) / dy;
+          t2 = (maxY - oy) / dy;
+          tMin = Math.max(tMin, Math.min(t1, t2));
+          tMax = Math.min(tMax, Math.max(t1, t2));
+        }
+        if (tMax <= tMin) return null;
+        return {
+          x1: ox + dx * tMin,
+          y1: oy + dy * tMin,
+          x2: ox + dx * tMax,
+          y2: oy + dy * tMax
+        };
+      }
+
+      function sampleRayleighAngle() {
+        /* Rejection sample p(theta) proportional to 1 + cos^2(theta) on [0, 2*pi] */
+        var a, c;
+        while (true) {
+          a = Math.random() * Math.PI * 2;
+          c = Math.cos(a);
+          if (Math.random() * 2.0 < 1.0 + c * c) return a;
+        }
+      }
+
+      function sampleHG(g) {
+        /* Exact Henyey-Greenstein inverse CDF */
+        var u = Math.random();
+        var s = (1.0 - g * g) / (1.0 - g + 2.0 * g * u);
+        var cosT = Math.max(-1, Math.min(1, (1.0 + g * g - s * s) / (2.0 * g)));
+        var sign = Math.random() < 0.5 ? 1 : -1;
+        return sign * Math.acos(cosT);
+      }
+
+      function spawnPhoton(entryX, entryY, kInX, kInY) {
+        var spec = PHOTON_SPECS[Math.floor(Math.random() * PHOTON_SPECS.length)];
+        var spread = (Math.random() - 0.5) * 28;
+        var px = -kInY * spread;
+        var py = kInX * spread;
+        var probR = rayleighOpticalDepth(spec.wlNm) / 0.26;
+        state.photons.push({
+          x: entryX + px,
+          y: entryY + py,
+          vx: kInX * spec.speed,
+          vy: kInY * spec.speed,
+          color: spec.color,
+          probRayleigh: Math.min(0.92, probR),
+          scattered: false,
+          bounces: 0,
+          life: 1.0
+        });
+      }
+
+      function drawDoubleArrow(x, y, ux, uy, amp, color, width) {
+        if (Math.abs(amp) < 0.8) return;
+        var x1 = x - ux * amp;
+        var y1 = y - uy * amp;
+        var x2 = x + ux * amp;
+        var y2 = y + uy * amp;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        var ang = Math.atan2(y2 - y1, x2 - x1);
+        var head = 4;
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(ang - 0.5), y2 - head * Math.sin(ang - 0.5));
+        ctx.lineTo(x2 - head * Math.cos(ang + 0.5), y2 - head * Math.sin(ang + 0.5));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawOutOfPlaneSymbol(x, y, amp, color) {
+        var r = 2.5 + Math.abs(amp) * 0.28;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.stroke();
+        if (amp >= 0) {
+          ctx.beginPath();
+          ctx.arc(x, y, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          var d = r * 0.52;
+          ctx.beginPath();
+          ctx.moveTo(x - d, y - d);
+          ctx.lineTo(x + d, y + d);
+          ctx.moveTo(x - d, y + d);
+          ctx.lineTo(x + d, y - d);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawEFieldWave(x1, y1, x2, y2, isScattered, mode, gammaRad, cloudTau, timePhase) {
+        var dx = x2 - x1;
+        var dy = y2 - y1;
+        var len = Math.hypot(dx, dy);
+        if (len < 28) return;
+        var ux = dx / len;
+        var uy = dy / len;
+        var px = -uy;
+        var py = ux;
+        var steps = Math.max(4, Math.floor(len / 24));
+        var i, t, bx, by, phase, ampPerp, ampPara;
+
+        var dolpInfo = computeDolpMetrics(gammaRad, mode, cloudTau);
+        var paraScale = !isScattered ? 1.0 : (mode === 'rayleigh' ? Math.abs(Math.cos(gammaRad)) : Math.sqrt(Math.max(0.02, 1.0 - dolpInfo.effective)));
+        var perpScale = !isScattered ? 1.0 : (mode === 'rayleigh' ? 1.0 : Math.sqrt(Math.max(0.02, 1.0 + dolpInfo.effective)));
+
+        for (i = 1; i < steps; i++) {
+          t = i / steps;
+          bx = x1 + dx * t;
+          by = y1 + dy * t;
+          phase = t * 14.0 - timePhase;
+
+          if (!isScattered) {
+            ampPara = Math.sin(phase) * 11.0;
+            ampPerp = Math.cos(phase) * 10.0;
+            drawDoubleArrow(bx, by, px, py, ampPara, 'rgba(251, 191, 36, 0.8)', 1.3);
+            drawOutOfPlaneSymbol(bx, by, ampPerp, 'rgba(56, 189, 248, 0.78)');
+          } else if (mode === 'rayleigh') {
+            ampPerp = Math.sin(phase) * 11.0 * perpScale;
+            ampPara = Math.sin(phase) * 11.0 * paraScale;
+            drawOutOfPlaneSymbol(bx, by, ampPerp, 'rgba(56, 189, 248, 0.92)');
+            drawDoubleArrow(bx, by, px, py, ampPara, 'rgba(251, 191, 36, 0.85)', 1.3);
+          } else {
+            var jitter = Math.sin(i * 4.1 + timePhase * 0.45) * (1.0 - dolpInfo.effective) * 1.1;
+            var jx = px * Math.cos(jitter) - py * Math.sin(jitter);
+            var jy = px * Math.sin(jitter) + py * Math.cos(jitter);
+            ampPara = Math.sin(phase) * 7.5;
+            ampPerp = Math.cos(phase) * 7.5;
+            drawDoubleArrow(bx, by, jx, jy, ampPara, 'rgba(226, 232, 240, 0.55)', 1.15);
+            drawOutOfPlaneSymbol(bx, by, ampPerp, 'rgba(203, 213, 225, 0.55)');
+          }
+        }
+      }
+
+      function drawPolarizationHud(w, h, dolpInfo, mode) {
+        var cx = w - 58;
+        var cy = 96;
+        var R = 28;
+        ctx.save();
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.84)';
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(cx - 46, cy - 42, 92, 90, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 9px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Eye Cross-Section', cx, cy - 29);
+
+        /* Reference circle & axes */
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.beginPath();
+        ctx.arc(cx, cy + 4, R - 5, 0, Math.PI * 2);
+        ctx.stroke();
+
+        /* Polarization envelope ellipse: vertical = E_perp, horizontal = E_para */
+        var ry = Math.sqrt(dolpInfo.iPerpFrac) * (R - 5);
+        var rx = Math.sqrt(dolpInfo.iParaFrac) * (R - 5);
+        ctx.strokeStyle = mode === 'rayleigh' ? '#38bdf8' : '#cbd5e1';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        if (rx < 1.2) {
+          ctx.moveTo(cx, cy + 4 - ry);
+          ctx.lineTo(cx, cy + 4 + ry);
+        } else {
+          ctx.ellipse(cx, cy + 4, rx, ry, 0, 0, Math.PI * 2);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '600 9px monospace';
+        ctx.fillText('E\u22A5', cx, cy - 19);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('E\u2225', cx + 31, cy + 7);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillText('DoLP ' + (dolpInfo.effective * 100).toFixed(0) + '%', cx, cy + 38);
+        ctx.restore();
+      }
+
+      function render() {
+        var w = container.clientWidth;
+        var h = container.clientHeight;
+        if (state.fisheyeDirty) drawFisheyeDome();
+        ctx.clearRect(0, 0, w, h);
+
+        /* Radiative-transfer sky background gradient from Zenith to Horizon */
+        var skyTop = computeSkyColor(state.sunElDeg, 90, state.mode, state.cloudTau, 3.2);
+        var skyMid = computeSkyColor(state.sunElDeg, 45, state.mode, state.cloudTau, 3.6);
+        var skyHor = computeSkyColor(state.sunElDeg, 8, state.mode, state.cloudTau, 4.0);
+        var skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.85);
+        skyGrad.addColorStop(0, '#020617');
+        skyGrad.addColorStop(0.28, skyTop);
+        skyGrad.addColorStop(0.68, skyMid);
+        skyGrad.addColorStop(1, skyHor);
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        /* Subtle dark veil so overlaid vectors & photons stay crisp */
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.28)';
+        ctx.fillRect(0, 0, w, h);
+
+        var groundY = h * 0.86;
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.moveTo(0, groundY + 10);
+        ctx.quadraticCurveTo(w * 0.5, groundY - 14, w, groundY + 10);
+        ctx.lineTo(w, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        var viewRad = (state.viewAngleDeg * Math.PI) / 180.0;
+        var sunRad = (state.sunElDeg * Math.PI) / 180.0;
+
+        /* Fixed Observer on the ground; viewing ray sweeps across the sky dome */
+        var obsX = w * 0.50;
+        var obsY = groundY - 4;
+        var viewDist = Math.min(w * 0.36, h * 0.42);
+        var vx = -Math.cos(viewRad);
+        var vy = -Math.sin(viewRad);
+        var molX = obsX + vx * viewDist;
+        var molY = obsY + vy * viewDist;
+
+        /* Fixed distant-Sun direction (invariant to viewAngleDeg) */
+        var toSunX = -Math.cos(sunRad);
+        var toSunY = -Math.sin(sunRad);
+        var kInX = -toSunX;
+        var kInY = -toSunY;
+        var kOutX = Math.cos(viewRad);
+        var kOutY = Math.sin(viewRad);
+        var directSunColor = computeDirectSunColor(state.sunElDeg, state.mode, state.cloudTau);
+
+        /* Fixed sunward sky glare anchored to fixed Observer + solar elevation */
+        var sunAnchor = rayBoxEntry(obsX, obsY, toSunX, toSunY, 16, w - 16, 16, groundY - 16);
+        var glareR = Math.min(w, h) * 0.46;
+        var skyGlare = ctx.createRadialGradient(sunAnchor.x, sunAnchor.y, 4, sunAnchor.x, sunAnchor.y, glareR);
+        skyGlare.addColorStop(0, directSunColor);
+        skyGlare.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        ctx.save();
+        ctx.globalAlpha = 0.24;
+        ctx.fillStyle = skyGlare;
+        ctx.beginPath();
+        ctx.arc(sunAnchor.x, sunAnchor.y, glareR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        /* Broad curtain of fixed parallel sunlight rays across the sky */
+        var perpX = -kInY;
+        var perpY = kInX;
+        var latSpacing = 62;
+        var latMax = Math.ceil(Math.hypot(w, groundY) / latSpacing) * latSpacing;
+        var latOff, seg, arrowDist, ax, ay, rayAng;
+        ctx.save();
+        rayAng = Math.atan2(kInY, kInX);
+        for (latOff = -latMax; latOff <= latMax; latOff += latSpacing) {
+          seg = clipLineToBox(w * 0.50 + perpX * latOff, groundY * 0.48 + perpY * latOff, kInX, kInY, 0, w, 0, groundY);
+          if (!seg) continue;
+          ctx.strokeStyle = 'rgba(253, 224, 71, 0.16)';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(seg.x1, seg.y1);
+          ctx.lineTo(seg.x2, seg.y2);
+          ctx.stroke();
+
+          arrowDist = Math.min(34, Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1) * 0.45);
+          if (arrowDist > 12) {
+            ax = seg.x1 + kInX * arrowDist;
+            ay = seg.y1 + kInY * arrowDist;
+            ctx.fillStyle = 'rgba(253, 224, 71, 0.34)';
+            ctx.beginPath();
+            ctx.moveTo(ax, ay);
+            ctx.lineTo(ax - 6 * Math.cos(rayAng - 0.45), ay - 6 * Math.sin(rayAng - 0.45));
+            ctx.lineTo(ax - 6 * Math.cos(rayAng + 0.45), ay - 6 * Math.sin(rayAng + 0.45));
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+
+        /* Subtle viewing-dome sweep arc centered on fixed Observer */
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+        ctx.setLineDash([4, 6]);
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.arc(obsX, obsY, viewDist, Math.PI, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        /* Fixed distant-Sun direction badge (invariant to viewAngleDeg) */
+        var badgeText = 'Distant Sun (' + state.sunElDeg + '\u00B0) \u2014 parallel rays';
+        var badgeW = 196;
+        var badgeX = Math.min(Math.max(10, sunAnchor.x + 6), Math.max(10, w - badgeW - 10));
+        var badgeY = Math.min(Math.max(10, sunAnchor.y + 6), groundY - 30);
+        ctx.save();
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.38)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(badgeX, badgeY, badgeW, 22, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = directSunColor;
+        ctx.beginPath();
+        ctx.arc(badgeX + 12, badgeY + 11, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fde68a';
+        ctx.font = '600 10.5px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(badgeText, badgeX + 21, badgeY + 11.5);
+        ctx.restore();
+
+        /* Active parallel solar beam entering the viewed scattering parcel */
+        var entry = rayBoxEntry(molX, molY, toSunX, toSunY, 0, w, 0, groundY);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.52)';
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        ctx.moveTo(entry.x, entry.y);
+        ctx.lineTo(molX, molY);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.34)';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(molX, molY);
+        ctx.lineTo(molX + kInX * 64, molY + kInY * 64);
+        ctx.stroke();
+        ctx.restore();
+
+        /* Scattered beam from parcel to fixed Observer */
+        ctx.save();
+        ctx.strokeStyle = state.mode === 'rayleigh' ? 'rgba(56, 189, 248, 0.68)' : 'rgba(226, 232, 240, 0.60)';
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        ctx.moveTo(molX, molY);
+        ctx.lineTo(obsX, obsY);
+        ctx.stroke();
+        ctx.restore();
+
+        /* Scattering angle gamma arc between k_in (forward) and k_out (to observer) */
+        var angIn = Math.atan2(kInY, kInX);
+        var angOut = Math.atan2(kOutY, kOutX);
+        var gammaDeg = Math.abs(state.viewAngleDeg - state.sunElDeg);
+        var gammaRad = (gammaDeg * Math.PI) / 180.0;
+        if (gammaDeg > 2) {
+          var diff = angOut - angIn;
+          while (diff > Math.PI) diff -= 2 * Math.PI;
+          while (diff < -Math.PI) diff += 2 * Math.PI;
+          ctx.save();
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(molX, molY, 26, angIn, angIn + diff, diff < 0);
+          ctx.stroke();
+          var midAng = angIn + diff * 0.5;
+          ctx.fillStyle = '#fde68a';
+          ctx.font = '600 11px monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('\u03B3=' + gammaDeg.toFixed(0) + '\u00B0', molX + Math.cos(midAng) * 42, molY + Math.sin(midAng) * 42);
+          ctx.restore();
+        }
+
+        if (state.showEfield) {
+          drawEFieldWave(entry.x, entry.y, molX, molY, false, state.mode, gammaRad, state.cloudTau, state.time * 4.2);
+          drawEFieldWave(molX, molY, obsX, obsY, true, state.mode, gammaRad, state.cloudTau, state.time * 4.2);
+        }
+
+        /* Phase-sampled Monte Carlo photons along parallel solar wavefront */
+        if (state.showPhotons) {
+          if (!state.paused && Math.random() < 0.55) {
+            if (Math.random() < 0.75) {
+              spawnPhoton(entry.x, entry.y, kInX, kInY);
+            } else {
+              var ambSeg = clipLineToBox(w * Math.random(), groundY * Math.random(), kInX, kInY, 0, w, 0, groundY);
+              if (ambSeg) spawnPhoton(ambSeg.x1, ambSeg.y1, kInX, kInY);
+            }
+          }
+          var i, p, distMol, spd, scatterAng, baseAng, prob;
+          for (i = state.photons.length - 1; i >= 0; i--) {
+            p = state.photons[i];
+            if (!state.paused) {
+              p.x += p.vx;
+              p.y += p.vy;
+              distMol = Math.hypot(p.x - molX, p.y - molY);
+              if (!p.scattered && distMol < 22) {
+                prob = state.mode === 'rayleigh' ? p.probRayleigh : Math.min(0.95, 0.35 + state.cloudTau * 0.08);
+                p.scattered = true;
+                if (Math.random() < prob) {
+                  spd = Math.hypot(p.vx, p.vy);
+                  baseAng = Math.atan2(p.vy, p.vx);
+                  scatterAng = state.mode === 'rayleigh' ? baseAng + sampleRayleighAngle() : baseAng + sampleHG(0.85);
+                  p.vx = Math.cos(scatterAng) * spd * 0.92;
+                  p.vy = Math.sin(scatterAng) * spd * 0.92;
+                  p.bounces = 1;
+                }
+              } else if (state.mode === 'mie' && p.scattered && p.bounces > 0 && p.bounces < Math.ceil(state.cloudTau) && distMol < 34 && Math.random() < 0.08) {
+                p.bounces++;
+                spd = Math.hypot(p.vx, p.vy);
+                baseAng = Math.atan2(p.vy, p.vx);
+                scatterAng = baseAng + sampleHG(0.85);
+                p.vx = Math.cos(scatterAng) * spd;
+                p.vy = Math.sin(scatterAng) * spd;
+              }
+              p.life -= 0.0045;
+            }
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+
+            if (p.life <= 0 || p.x < 0 || p.x > w || p.y < 0 || p.y > h) {
+              state.photons.splice(i, 1);
+            }
+          }
+        }
+
+        /* Scattering parcel */
+        if (state.mode === 'rayleigh') {
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(molX, molY, 7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#e0f2fe';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = 'rgba(226, 232, 240, 0.85)';
+          var offsets = [[0, 0], [-10, 5], [10, 4], [-5, -8], [7, -7]];
+          offsets.forEach(function (off) {
+            ctx.beginPath();
+            ctx.arc(molX + off[0], molY + off[1], 8.5, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        /* Observer */
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.arc(obsX, obsY - 8, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(obsX, obsY - 3);
+        ctx.lineTo(obsX, obsY + 8);
+        ctx.stroke();
+
+        /* Horizon & entity labels */
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '700 10px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('WEST', 12, groundY + 26);
+        ctx.textAlign = 'right';
+        ctx.fillText('EAST', w - 12, groundY + 26);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '600 11px sans-serif';
+        ctx.fillText('Observer', obsX, obsY + 22);
+        ctx.textAlign = 'left';
+        ctx.fillText(state.mode === 'rayleigh' ? 'Air Molecule (~0.3 nm)' : 'Cloud Parcel (\u03C4=' + state.cloudTau.toFixed(1) + ')', molX + 13, molY - 10);
+
+        drawPolarizationHud(w, h, computeDolpMetrics(gammaRad, state.mode, state.cloudTau), state.mode);
+
+        if (!state.paused) state.time += 0.016;
+        requestAnimationFrame(render);
+      }
+
+      function notifyParentHeight() {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'atm-sim-resize', height: document.documentElement.scrollHeight }, '*');
+        }
+      }
+
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(notifyParentHeight).observe(document.body);
+      }
+
+      window.addEventListener('load', function () {
+        resizeCanvas();
+        updateReadouts();
+        notifyParentHeight();
+        render();
+      });
+    })();
+  </script>
+</body>
+</html>
