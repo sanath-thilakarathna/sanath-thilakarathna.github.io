@@ -44,7 +44,18 @@ ninja.data = [{
           handler: () => {
             window.location.href = "/cv/";
           },
-        },{id: "post-syncing-zotero-across-my-pc-and-ipad-without-paying-for-more-storage",
+        },{id: "post-the-hidden-geometry-of-the-sky-how-sunlight-turns-into-a-polarized-compass",
+        
+          title: "The Hidden Geometry of the Sky: How Sunlight Turns Into a Polarized Compass...",
+        
+        description: "How sunlight interacts with Earth&#39;s atmosphere through Rayleigh and Mie scattering to create blue skies, red sunsets, and a polarized compass pattern used by navigating insects.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/hidden-geometry-of-the-sky-polarized-compass/";
+          
+        },
+      },{id: "post-syncing-zotero-across-my-pc-and-ipad-without-paying-for-more-storage",
         
           title: "Syncing Zotero Across My PC and iPad Without Paying for More Storage",
         
