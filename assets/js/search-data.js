@@ -44,7 +44,18 @@ ninja.data = [{
           handler: () => {
             window.location.href = "/cv/";
           },
-        },{id: "post-the-hidden-geometry-of-the-sky-how-sunlight-turns-into-a-polarized-compass",
+        },{id: "post-a-comparative-evaluation-of-pid-lqr-smc-and-rl-for-a-self-balancing-robot",
+        
+          title: "A Comparative Evaluation of PID, LQR, SMC, and RL for a Self-Balancing Robot...",
+        
+        description: "A comparative evaluation of Cascaded PID, Discrete LQR, Sliding Mode Control (SMC), and ARS Reinforcement Learning on a 500 Hz MuJoCo self-balancing robot simulation.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/pid-vs-lqr-vs-smc-vs-rl-self-balancing-robot/";
+          
+        },
+      },{id: "post-the-hidden-geometry-of-the-sky-how-sunlight-turns-into-a-polarized-compass",
         
           title: "The Hidden Geometry of the Sky: How Sunlight Turns Into a Polarized Compass...",
         
