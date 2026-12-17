@@ -44,7 +44,18 @@ ninja.data = [{
           handler: () => {
             window.location.href = "/cv/";
           },
-        },{id: "post-a-comparative-evaluation-of-pid-lqr-smc-and-rl-for-a-self-balancing-robot",
+        },{id: "post-understanding-local-llms-and-inference-settings",
+        
+          title: "Understanding Local LLMs and Inference Settings",
+        
+        description: "A practical guide to running local LLMs with Ollama and Unsloth, covering hardware needs, quantization trade-offs, and sampling settings like temperature, top-k, top-p, min-p, and repetition penalty.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/understanding-local-llms-and-inference-settings/";
+          
+        },
+      },{id: "post-a-comparative-evaluation-of-pid-lqr-smc-and-rl-for-a-self-balancing-robot",
         
           title: "A Comparative Evaluation of PID, LQR, SMC, and RL for a Self-Balancing Robot...",
         
